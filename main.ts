@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TextDecoder } from 'node:util';
 
@@ -23,7 +23,11 @@ function validate(bytes: Buffer): void {
 }
 
 try {
-  const bytes = readFileSync(join(sourceDir, 'POST.json'));
+  const source = join(sourceDir, 'POST.json');
+  const info = statSync(source);
+  if (!info.isFile()) throw new Error('expected a regular file');
+  if (info.size > maxBytes) throw new Error('file exceeds 16384 bytes');
+  const bytes = readFileSync(source);
   validate(bytes);
   mkdirSync(outputDir, { recursive: true });
   writeFileSync(join(outputDir, 'POST.json'), bytes);
