@@ -13,11 +13,10 @@ function validate(bytes: Buffer): void {
   if (json === null || typeof json !== 'object' || Array.isArray(json)) {
     throw new Error('expected a JSON object');
   }
-  if (!Object.hasOwn(json, 'url') || typeof (json as {url?: unknown}).url !== 'string') {
+  if (!Object.hasOwn(json, 'url') || !('url' in json) || typeof json.url !== 'string') {
     throw new Error('expected a string url');
   }
-  const { url } = json as { url: string };
-  if (url.trim() !== url || !postAddress.test(url)) {
+  if (json.url.trim() !== json.url || !postAddress.test(json.url)) {
     throw new Error('expected an HTTPS X or Twitter post URL with a numeric status ID');
   }
 }
